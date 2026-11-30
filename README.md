@@ -4,6 +4,9 @@ A Python port of Chapman's `power_flow` MATLAB program. It reads a text descript
 
 The included example models a future operating condition of the **Ozzie Outback Electric Power (OOEP)** system: 5 buses and 6 lines.
 
+Original conversion from Matlab was provided by PSU ECE student Theresa Nguyen.
+ResultsTable.csv code block was developed by PSU ECE student Bryn King.
+
 ## Files
 
 | File | Description |
