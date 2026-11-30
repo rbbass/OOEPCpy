@@ -252,9 +252,17 @@ def report_system(bus, line, system, ybus, n_iter):
     n_bus = len(bus)
     base = system['baseMVA']
     print("\nResults for Case", system.get('name','(unknown)'))
-    print("|====================Bus Information====================|=======Line Information================|")
-    print("Bus  Name       Type   Volts(pu) / angle(deg)   Gen(MW) Gen(MVAR)   Load(MW) Load(MVAR) Cap(MVAR)   ToBus    P(MW)   Q(MVAR)   S(MVA)")
-    print("-"*120)
+    # Shared column layout so headers and data line up
+    bus_hdr = (f"{'Bus':>4} {'Name':<10}{'Type':<5}{'Volts(pu)':>10}{'Angle(deg)':>11}"
+               f"{'Gen(MW)':>10}{'Gen(MVAR)':>11}{'Load(MW)':>10}{'Load(MVAR)':>11}{'Cap(MVAR)':>11}")
+    line_hdr = f"{'ToBus':<10}{'P(MW)':>10}{'Q(MVAR)':>10}{'S(MVA)':>10}"
+    sep = " | "
+    bus_w = len(bus_hdr)
+    line_w = len(line_hdr)
+    total_w = bus_w + len(sep) + line_w
+    print(f"{' Bus Information ':=^{bus_w}}{sep}{' Line Information ':=^{line_w}}")
+    print(bus_hdr + sep + line_hdr)
+    print("-"*total_w)
     PGtot = QGtot = PLtot = QLtot = QCtot = 0.0
 
     rows = []
@@ -282,7 +290,8 @@ def report_system(bus, line, system, ybus, n_iter):
         QLtot += QL
         QCtot += QC
 
-        print(f"{i+1:3d}  {b['name']:8s} {b['type']:3s}   {mag:6.3f}/ {phase:7.2f}    {Pgen:8.2f} {Qgen:9.2f}   {PL:8.2f} {QL:8.2f} {QC:8.2f}", end='')
+        bus_txt = (f"{i+1:>4d} {b['name']:<10s}{b['type']:<5s}{mag:>10.3f}{phase:>11.2f}"
+                   f"{Pgen:>10.2f}{Qgen:>11.2f}{PL:>10.2f}{QL:>11.2f}{QC:>11.2f}")
         # from_bus.append([i+1, b['name'], b['type'], mag, phase, Pgen, Qgen, PL, QL, QC])
 
         # list lines connected and flows
@@ -304,7 +313,8 @@ def report_system(bus, line, system, ybus, n_iter):
                 P_flow = -pl.real * base
                 Q_flow = -pl.imag * base
                 S_flow = math.sqrt(P_flow**2 + Q_flow**2)
-                print(f"   {other_name:8s}   {P_flow:8.2f}  {Q_flow:8.2f}  {S_flow:8.2f}")
+                lead = bus_txt if count == 0 else " " * bus_w
+                print(f"{lead}{sep}{other_name:<10s}{P_flow:>10.2f}{Q_flow:>10.2f}{S_flow:>10.2f}")
 
 
                 # to_bus.append([other_name, P_flow, Q_flow, S_flow])
@@ -320,13 +330,11 @@ def report_system(bus, line, system, ybus, n_iter):
                 count += 1
         if count == 0:
             rows.append(bus_info + [np.nan, np.nan, np.nan, np.nan])
-            print()
-    
-    
+            print(bus_txt + sep.rstrip())
 
-    print("-"*120)
+    print("-"*total_w)
     print(f"Totals: PG={PGtot:.2f} MW, QG={QGtot:.2f} MVAR, PL={PLtot:.2f} MW, QL={QLtot:.2f} MVAR, QC={QCtot:.2f} MVAR")
-    print("-"*120)
+    print("-"*total_w)
 
     # Line losses
     print("\n                      Line Losses")
